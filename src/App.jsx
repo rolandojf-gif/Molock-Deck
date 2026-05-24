@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { CARDS } from "./data/cards";
-import { INTELLIGENCE } from "./data/intelligence";
+import { getIntelForDate } from "./data/intelligence";
 
 const MODE_CATEGORIES = {
   "Todo": null,
@@ -81,9 +81,12 @@ function IntelCard({ card, variant = "primary" }) {
           <h3 className="intel-title">{card.title}</h3>
           <span className="intel-subtitle">{card.subtitle}</span>
         </div>
-        <span className={`intel-level intel-level--${card.level.toLowerCase()}`}>
-          {card.level}
-        </span>
+        <div className="intel-head-right">
+          <span className={`intel-level intel-level--${card.level.toLowerCase()}`}>
+            {card.level}
+          </span>
+          {card.date && <span className="intel-date">{card.date}</span>}
+        </div>
       </header>
 
       <p className="intel-headline">{card.headline}</p>
@@ -127,6 +130,7 @@ export default function App() {
   const [adversarialMode, setAdversarialMode] = useState(false);
   const [crossedCards, setCrossedCards] = useState(null);
 
+  const intel = useMemo(() => getIntelForDate(new Date()), []);
   const dailyCard = useMemo(() => getDailyCard(), []);
   const dailyDate = useMemo(() => formatDailyDate(), []);
 
@@ -461,6 +465,14 @@ export default function App() {
           letter-spacing: 0.05em;
         }
 
+        .intel-head-right {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+
         .intel-level {
           font-family: var(--mono);
           font-size: 10px;
@@ -469,7 +481,13 @@ export default function App() {
           padding: 5px 9px;
           border-radius: 999px;
           border: 1px solid currentColor;
-          flex-shrink: 0;
+        }
+
+        .intel-date {
+          font-family: var(--mono);
+          font-size: 10px;
+          letter-spacing: 0.08em;
+          color: var(--text-mute);
         }
 
         .intel-level--low { color: var(--green); }
@@ -998,8 +1016,8 @@ export default function App() {
 
         <div className="term-bar">
           <span className="live">Live signal</span>
-          <span>Cycle: {INTELLIGENCE.cycle}</span>
-          <span>Generated: {INTELLIGENCE.generatedAt}</span>
+          <span>Cycle: {intel.cycle}</span>
+          <span>Generated: {intel.date}</span>
         </div>
 
         <section className="hero">
@@ -1014,14 +1032,14 @@ export default function App() {
         {/* ---------- MOLOCH SIGNAL ---------- */}
 
         <div className="signal-banner">
-          <div className="signal-label">{INTELLIGENCE.signal.title} · {INTELLIGENCE.signal.timestamp || INTELLIGENCE.cycle}</div>
-          <blockquote>"{INTELLIGENCE.signal.quote}"</blockquote>
-          <div className="signal-context">{INTELLIGENCE.signal.context}</div>
+          <div className="signal-label">{intel.signal.title} · {intel.date}</div>
+          <blockquote>"{intel.signal.quote}"</blockquote>
+          <div className="signal-context">{intel.signal.context}</div>
         </div>
 
-        {INTELLIGENCE.ticker && INTELLIGENCE.ticker.length > 0 && (
+        {intel.ticker && intel.ticker.length > 0 && (
           <div className="ticker">
-            {INTELLIGENCE.ticker.map((line, idx) => (
+            {intel.ticker.map((line, idx) => (
               <div key={idx} className="ticker-line">
                 <span className="ticker-time">{line.time}</span>
                 <span>{line.text}</span>
@@ -1032,18 +1050,18 @@ export default function App() {
 
         {/* ---------- PRIMARY GRID ---------- */}
 
-        <div className="section-label">Primary intelligence · 6 vectors</div>
+        <div className="section-label">Primary intelligence · 6 vectors · {intel.date}</div>
         <div className="intel-grid">
-          {INTELLIGENCE.primary.map((card) => (
+          {intel.primary.map((card) => (
             <IntelCard key={card.id} card={card} variant="primary" />
           ))}
         </div>
 
         {/* ---------- SECONDARY ---------- */}
 
-        <div className="section-label">Secondary indicators</div>
+        <div className="section-label">Secondary indicators · {intel.date}</div>
         <div className="intel-grid intel-grid--secondary">
-          {INTELLIGENCE.secondary.map((card) => (
+          {intel.secondary.map((card) => (
             <IntelCard key={card.id} card={card} variant="secondary" />
           ))}
         </div>
