@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CARDS } from "./data/cards";
 import { getIntelForDate } from "./data/intelligence";
+import { PERSONAJES, cardsForPersonaje } from "./data/personajes";
 
 const MODE_CATEGORIES = {
   "Todo": null,
@@ -28,6 +29,67 @@ function getStoredFavorites() {
   } catch {
     return [];
   }
+}
+
+function getStoredNotes() {
+  try {
+    return JSON.parse(localStorage.getItem("moloch-notes")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function logActivity(entry) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("moloch-activity") || "[]");
+    raw.push({ t: Date.now(), ...entry });
+    localStorage.setItem("moloch-activity", JSON.stringify(raw.slice(-500)));
+  } catch {
+    // localStorage no disponible: el espejo se queda vacío, sin romper nada.
+  }
+}
+
+function getActivity() {
+  try {
+    return JSON.parse(localStorage.getItem("moloch-activity") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function computeAudit(events) {
+  const cutoff = Date.now() - 30 * 86400000;
+  const recent = events.filter((e) => e.t >= cutoff);
+  const draws = recent.filter((e) => e.type === "draw");
+  const copies = recent.filter((e) => e.type === "copy");
+
+  const catCounts = {};
+  for (const d of draws) if (d.category) catCounts[d.category] = (catCounts[d.category] || 0) + 1;
+  const topCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+  const allCats = Array.from(new Set(CARDS.map((c) => c.category)));
+  const avoided = allCats.filter((c) => !catCounts[c]);
+
+  const modeCounts = {};
+  for (const d of draws) if (d.mode) modeCounts[d.mode] = (modeCounts[d.mode] || 0) + 1;
+  const topMode = Object.entries(modeCounts).sort((a, b) => b[1] - a[1])[0];
+
+  const expanded = copies.filter((c) => c.copyType === "expanded").length;
+  const expandedPct = copies.length ? Math.round((expanded / copies.length) * 100) : 0;
+
+  return {
+    drawCount: draws.length,
+    copyCount: copies.length,
+    topCats,
+    avoided,
+    topMode: topMode ? topMode[0] : null,
+    expandedPct,
+  };
+}
+
+function formatStamp(ms) {
+  const d = new Date(ms);
+  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
 }
 
 const ADVERSARIAL_PREFIX = `Argumenta la tesis opuesta a la que esta carta sugiere. Sin straw man. Construye el mejor caso posible para la posición incómoda. Si no lo consigues, di por qué.\n\n---\n\n`;
@@ -129,10 +191,49 @@ export default function App() {
   const [deckOpen, setDeckOpen] = useState(false);
   const [adversarialMode, setAdversarialMode] = useState(false);
   const [crossedCards, setCrossedCards] = useState(null);
+  const [notes, setNotes] = useState(getStoredNotes());
+  const [activityVersion, setActivityVersion] = useState(0);
+  const [personajesOpen, setPersonajesOpen] = useState(false);
+  const [selectedPersonaje, setSelectedPersonaje] = useState(PERSONAJES[0].id);
 
   const intel = useMemo(() => getIntelForDate(new Date()), []);
   const dailyCard = useMemo(() => getDailyCard(), []);
   const dailyDate = useMemo(() => formatDailyDate(), []);
+  const audit = useMemo(() => computeAudit(getActivity()), [activityVersion]);
+
+  const activePersonaje = PERSONAJES.find((p) => p.id === selectedPersonaje) || PERSONAJES[0];
+  const personajeCards = useMemo(
+    () => cardsForPersonaje(activePersonaje, CARDS),
+    [activePersonaje]
+  );
+
+  function track(entry) {
+    logActivity(entry);
+    setActivityVersion((v) => v + 1);
+  }
+
+  function saveNote(cardId, text) {
+    const updated = { ...notes };
+    if (text.trim()) {
+      updated[cardId] = { text, updated: Date.now() };
+    } else {
+      delete updated[cardId];
+    }
+    setNotes(updated);
+    localStorage.setItem("moloch-notes", JSON.stringify(updated));
+  }
+
+  function openCardInDeck(card) {
+    setCurrentCard(card);
+    setDeckOpen(true);
+    setShowFavorites(false);
+    setCrossedCards(null);
+    resetCopyState();
+    track({ type: "draw", category: card.category, mode: "Personajes" });
+    setTimeout(() => {
+      document.querySelector(".deck-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }
 
   const PROMPT_SUFFIX = `\n\nResponde en español de España. Quiero un análisis directo, técnico y sin suavidad corporativa. No me des una respuesta genérica ni motivacional. Si hay autoengaño, señálalo. Si mi premisa es floja, corrígela. Usa pensamiento de primeros principios, teoría de incentivos y consecuencias prácticas. Termina con una conclusión clara y accionable.`;
 
@@ -167,11 +268,12 @@ export default function App() {
   function drawSimilarCard() {
     const pool = CARDS.filter((card) => card.category === currentCard.category);
     const candidates = pool.length > 1 ? pool.filter((card) => card.id !== currentCard.id) : pool;
-    const nextIndex = Math.floor(Math.random() * candidates.length);
-    setCurrentCard(candidates[nextIndex]);
+    const next = candidates[Math.floor(Math.random() * candidates.length)];
+    setCurrentCard(next);
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    track({ type: "draw", category: next.category, mode: activeMode });
   }
 
   function drawCard() {
@@ -183,16 +285,20 @@ export default function App() {
       nextIndex = (nextIndex + 1) % pool.length;
     }
 
-    setCurrentCard(pool[nextIndex]);
+    const next = pool[nextIndex];
+    setCurrentCard(next);
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    track({ type: "draw", category: next.category, mode: activeMode });
   }
 
   function crossTwoCards() {
-    setCrossedCards(pickCrossPair());
+    const pair = pickCrossPair();
+    setCrossedCards(pair);
     setShowFavorites(false);
     resetCopyState();
+    track({ type: "draw", category: pair.a.category, mode: "Cruce" });
   }
 
   function activateDailyCard() {
@@ -201,6 +307,7 @@ export default function App() {
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    track({ type: "draw", category: dailyCard.category, mode: "Carta del día" });
     setTimeout(() => {
       document.querySelector(".deck-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
@@ -218,6 +325,7 @@ export default function App() {
   async function copyPrompt() {
     await navigator.clipboard.writeText(wrapAdversarial(currentCard.prompt, adversarialMode));
     setCopied(true);
+    track({ type: "copy", copyType: "normal" });
     setTimeout(() => setCopied(false), 1400);
   }
 
@@ -225,6 +333,7 @@ export default function App() {
     const base = wrapAdversarial(currentCard.prompt, adversarialMode);
     await navigator.clipboard.writeText(base + PROMPT_SUFFIX);
     setCopiedExpanded(true);
+    track({ type: "copy", copyType: "expanded" });
     setTimeout(() => setCopiedExpanded(false), 1400);
   }
 
@@ -233,6 +342,7 @@ export default function App() {
     const base = buildCrossPrompt(crossedCards.a, crossedCards.b);
     await navigator.clipboard.writeText(wrapAdversarial(base, adversarialMode));
     setCopiedCross(true);
+    track({ type: "copy", copyType: "cross" });
     setTimeout(() => setCopiedCross(false), 1400);
   }
 
@@ -988,6 +1098,217 @@ export default function App() {
         .cross-body .label { color: #ffb3c0; font-size: 11px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.18em; }
         .cross-body p { color: #e5ded3; font-size: 13.5px; line-height: 1.55; margin: 0; }
 
+        /* ---------- Activity audit (espejo) ---------- */
+
+        .audit {
+          border: 1px solid var(--border);
+          background: var(--surface);
+          border-radius: 14px;
+          padding: 22px 24px;
+        }
+
+        .audit-empty {
+          color: var(--text-dim);
+          font-size: 14px;
+          line-height: 1.6;
+          margin: 0;
+        }
+
+        .audit-grid {
+          display: grid;
+          grid-template-columns: repeat(3, auto) 1fr 1fr;
+          gap: 24px;
+          align-items: center;
+        }
+
+        .audit-stat {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .audit-num {
+          font-size: 26px;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          color: var(--accent);
+          line-height: 1;
+        }
+
+        .audit-stat:nth-child(3) .audit-num {
+          font-size: 16px;
+          font-weight: 700;
+          color: var(--text);
+        }
+
+        .audit-key {
+          font-family: var(--mono);
+          font-size: 10px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--text-mute);
+        }
+
+        .audit-key--warn { color: var(--red); }
+
+        .audit-block { display: flex; flex-direction: column; gap: 8px; }
+
+        .audit-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .audit-tag {
+          font-family: var(--mono);
+          font-size: 11px;
+          padding: 5px 9px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--surface-2);
+          color: var(--text-dim);
+        }
+
+        .audit-tag--warn {
+          border-color: rgba(255, 90, 114, 0.32);
+          color: #ffb3bf;
+        }
+
+        /* ---------- Personajes dossier ---------- */
+
+        .personajes {
+          margin-top: 16px;
+          border: 1px solid var(--border);
+          background: var(--surface);
+          border-radius: 18px;
+          padding: 22px 24px;
+        }
+
+        .pj-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 20px;
+        }
+
+        .pj-chip {
+          font-size: 13px;
+          padding: 7px 14px;
+        }
+
+        .pj-chip.active {
+          background: rgba(169, 156, 255, 0.22);
+          border-color: rgba(169, 156, 255, 0.6);
+          color: #d0c8ff;
+        }
+
+        .pj-head {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 14px;
+        }
+
+        .pj-name {
+          margin: 0;
+          font-size: 24px;
+          letter-spacing: -0.03em;
+          font-weight: 800;
+        }
+
+        .pj-role {
+          font-family: var(--mono);
+          font-size: 11px;
+          letter-spacing: 0.1em;
+          color: var(--accent);
+        }
+
+        .pj-count {
+          font-family: var(--mono);
+          font-size: 11px;
+          color: var(--text-mute);
+          flex-shrink: 0;
+        }
+
+        .pj-line {
+          margin: 12px 0 18px;
+          color: #ece6dc;
+          font-size: 15px;
+          line-height: 1.5;
+          font-style: italic;
+        }
+
+        .pj-empty { color: var(--text-mute); font-size: 14px; margin: 0; }
+
+        .pj-cards {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          border-top: 1px solid var(--border);
+          padding-top: 16px;
+        }
+
+        .pj-card-btn {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 14px;
+          text-align: left;
+          padding: 12px 16px;
+          border-radius: 12px;
+        }
+
+        .pj-card-title { font-size: 14px; font-weight: 600; }
+
+        .pj-card-cat {
+          font-family: var(--mono);
+          font-size: 10px;
+          letter-spacing: 0.06em;
+          color: var(--accent);
+          flex-shrink: 0;
+        }
+
+        /* ---------- Notas privadas ---------- */
+
+        .note {
+          margin-top: 22px;
+          border-top: 1px dashed var(--border);
+          padding-top: 18px;
+        }
+
+        .note-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 8px;
+        }
+
+        .note-stamp {
+          font-family: var(--mono);
+          font-size: 10px;
+          color: var(--text-mute);
+        }
+
+        .note-input {
+          width: 100%;
+          min-height: 70px;
+          resize: vertical;
+          border: 1px solid var(--border);
+          background: rgba(0, 0, 0, 0.3);
+          color: var(--text);
+          border-radius: 12px;
+          padding: 12px 14px;
+          font-family: inherit;
+          font-size: 14px;
+          line-height: 1.5;
+        }
+
+        .note-input:focus {
+          outline: none;
+          border-color: rgba(169, 156, 255, 0.5);
+        }
+
         /* ---------- Responsive ---------- */
 
         @media (max-width: 900px) {
@@ -996,6 +1317,7 @@ export default function App() {
           .cross-titles { grid-template-columns: 1fr; }
           .cross-x { transform: rotate(90deg); justify-self: center; }
           .cross-bodies { grid-template-columns: 1fr; }
+          .audit-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
         }
 
         @media (max-width: 760px) {
@@ -1066,6 +1388,56 @@ export default function App() {
           ))}
         </div>
 
+        {/* ---------- ESPEJO DE USO ---------- */}
+
+        <div className="section-label">Espejo de uso · últimos 30 días</div>
+        <div className="audit">
+          {audit.drawCount === 0 ? (
+            <p className="audit-empty">
+              Sin actividad registrada todavía. El espejo necesita que uses el deck — qué activas
+              y, sobre todo, qué evitas.
+            </p>
+          ) : (
+            <div className="audit-grid">
+              <div className="audit-stat">
+                <span className="audit-num">{audit.drawCount}</span>
+                <span className="audit-key">cartas activadas</span>
+              </div>
+              <div className="audit-stat">
+                <span className="audit-num">{audit.expandedPct}%</span>
+                <span className="audit-key">copias ampliadas</span>
+              </div>
+              <div className="audit-stat">
+                <span className="audit-num">{audit.topMode || "—"}</span>
+                <span className="audit-key">modo dominante</span>
+              </div>
+              <div className="audit-block">
+                <span className="audit-key">Top categorías</span>
+                <div className="audit-tags">
+                  {audit.topCats.map(([cat, n]) => (
+                    <span key={cat} className="audit-tag">{cat} · {n}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="audit-block">
+                <span className="audit-key audit-key--warn">Evitadas ({audit.avoided.length})</span>
+                <div className="audit-tags">
+                  {audit.avoided.length === 0 ? (
+                    <span className="audit-tag">ninguna — has tocado todas</span>
+                  ) : (
+                    audit.avoided.slice(0, 5).map((cat) => (
+                      <span key={cat} className="audit-tag audit-tag--warn">{cat}</span>
+                    ))
+                  )}
+                  {audit.avoided.length > 5 && (
+                    <span className="audit-tag audit-tag--warn">+{audit.avoided.length - 5}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* ---------- CARTA DEL DÍA ---------- */}
 
         <div className="section-label">Carta del día</div>
@@ -1081,6 +1453,59 @@ export default function App() {
             Activar carta del día
           </button>
         </div>
+
+        {/* ---------- PERSONAJES DOSSIER ---------- */}
+
+        <button
+          className="deck-toggle"
+          onClick={() => setPersonajesOpen(!personajesOpen)}
+          aria-expanded={personajesOpen}
+        >
+          <span>Dramatis personae · {PERSONAJES.length} actores</span>
+          <span className="chev">{personajesOpen ? "△ Ocultar" : "▽ Abrir"}</span>
+        </button>
+
+        {personajesOpen && (
+          <section className="personajes">
+            <div className="pj-chips">
+              {PERSONAJES.map((p) => (
+                <button
+                  key={p.id}
+                  className={`pj-chip${p.id === selectedPersonaje ? " active" : ""}`}
+                  onClick={() => setSelectedPersonaje(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+
+            <div className="pj-dossier">
+              <div className="pj-head">
+                <div>
+                  <h3 className="pj-name">{activePersonaje.name}</h3>
+                  <span className="pj-role">{activePersonaje.role}</span>
+                </div>
+                <span className="pj-count">{personajeCards.length} cartas</span>
+              </div>
+              <p className="pj-line">{activePersonaje.line}</p>
+
+              {personajeCards.length === 0 ? (
+                <p className="pj-empty">Ninguna carta lo nombra todavía.</p>
+              ) : (
+                <ul className="pj-cards">
+                  {personajeCards.map((card) => (
+                    <li key={card.id}>
+                      <button className="pj-card-btn" onClick={() => openCardInDeck(card)}>
+                        <span className="pj-card-title">{card.title}</span>
+                        <span className="pj-card-cat">{card.category}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* ---------- DECK TOGGLE ---------- */}
 
@@ -1251,6 +1676,21 @@ export default function App() {
                     <div className="metric">Carta: {card.id} / {CARDS.length}</div>
                     <div className="metric">Vértigo: {card.vertigo}/5</div>
                     <div className="metric">Bullshit: {card.bullshit}/5</div>
+                  </div>
+
+                  <div className="note">
+                    <div className="note-head">
+                      <span className="label">Nota privada</span>
+                      {notes[card.id]?.updated && (
+                        <span className="note-stamp">Guardada {formatStamp(notes[card.id].updated)}</span>
+                      )}
+                    </div>
+                    <textarea
+                      className="note-input"
+                      placeholder="Tu lectura, con quién la usaste, qué pasó. Solo en este navegador."
+                      value={notes[card.id]?.text || ""}
+                      onChange={(event) => saveNote(card.id, event.target.value)}
+                    />
                   </div>
                 </article>
               ))
