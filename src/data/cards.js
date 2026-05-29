@@ -1754,4 +1754,106 @@ export const CARDS = [
     vertigo: 5,
     bullshit: 1,
   },
+  {
+    id: 118,
+    title: "Musk construyó compute con hormigón",
+    category: "Labs en guerra",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "Mientras OpenAI y Anthropic optimizaban modelos, Musk optimizó velocidad de construcción. Colossus pasó de terreno vacío a ~1M GPUs en meses: una hazaña de ingeniería física, no de machine learning. xAI compró su asiento en la mesa con excavadoras.",
+    whyItMatters:
+      "La carrera frontier tiene una capa que el discurso de alignment ignora: quién levanta gigavatios de datacenter más rápido. Ahí Musk juega un juego donde lleva ventaja estructural, porque ya construyó Gigafactories y desembarcó cohetes en plataformas en mitad del océano.",
+    question:
+      "¿Y si la ventaja decisiva en AGI no la da el mejor investigador, sino quien sepa verter hormigón y firmar electricidad más rápido que nadie?",
+    prompt:
+      "Analiza la estrategia de xAI como ventaja de construcción física, no de talento ML. Compara la velocidad de despliegue de Colossus con Stargate (OpenAI) y con la infraestructura de Anthropic. Evalúa si la capacidad de ejecutar megaproyectos industriales —experiencia de Tesla y SpaceX— es un moat real en la carrera frontier o una distracción de capital. Termina con el coste del fallo si Musk acierta y los demás no reaccionan a tiempo.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 119,
+    title: "Optimus: demo, deployment o moat",
+    category: "Señal IA del día",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "Optimus entrando en Fremont a hacer tareas reales no es lo mismo que un robot bailando en un escenario. Pero tampoco es todavía defensibilidad. La distancia entre 'funciona en mi fábrica' y 'nadie puede copiarlo' es donde mueren la mayoría de las narrativas de robótica.",
+    whyItMatters:
+      "Embodied AI es el siguiente frente. Quien resuelva manipulación física general desbloquea el trabajo manual a escala. Pero la cola larga del mundo físico es brutal: lo que funciona en una línea de producción controlada no se generaliza solo a la cocina de tu casa.",
+    question:
+      "¿Qué señal concreta te haría decir que Optimus dejó de ser demo y se convirtió en producto con foso — y por qué no la has visto todavía?",
+    prompt:
+      "Distingue con rigor tres estados de Optimus: demo (espectáculo para inversores), deployment (uso interno real) y moat (ventaja defendible). Identifica qué métricas separan cada estado. Compara con Figure, Apptronik y los humanoides chinos en precio. Evalúa si la integración vertical de Tesla —datos de fábrica propios, Grok integrado, producción interna— es un foso real o solo una ventaja temporal. Sé escéptico sin caer en cinismo.",
+    vertigo: 3,
+    bullshit: 3,
+  },
+  {
+    id: 120,
+    title: "El jugador que apuesta el cuerpo",
+    category: "Personajes",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "Altman vende inevitabilidad con palabras. Musk la vende con fábricas. Donde otros fundadores escriben papers y memos reversibles, Musk apuesta capital físico irreversible: gigafactories, cohetes, clusters de un millón de GPUs. Es el único jugador frontier cuyo bluff se mide en hormigón armado.",
+    whyItMatters:
+      "Un actor que ejecuta megaproyectos físicos juega con una función de pago distinta: sus apuestas son carísimas de revertir, lo que le hace simultáneamente más creíble y más peligroso. No puede echarse atrás sin perderlo todo, y esa irreversibilidad es a la vez su arma y su trampa.",
+    question:
+      "¿La ventaja de Musk es que no puede permitirse perder, o esa misma irreversibilidad es la trampa que lo arrastrará si se equivoca de timing?",
+    prompt:
+      "Analiza a Elon Musk como actor estratégico en la carrera IA desde la teoría de juegos del compromiso irreversible de Schelling. Su ventaja: apuestas físicas costosas de revertir que señalan credibilidad. Su riesgo: esa misma irreversibilidad. Compara su perfil de riesgo con el de Altman (apuestas narrativas, reversibles) y Amodei (apuestas de cautela). Termina con el escenario concreto que lo arruinaría.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 121,
+    title: "Grok ve por los ojos de tu coche",
+    category: "Labs en guerra",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "xAI tiene algo que ningún otro lab posee: una flota de millones de cámaras en movimiento por el mundo real (Tesla) y un grifo de texto humano en tiempo real (la red social X). Grok no entrena solo con internet escrapeado; entrena con el mundo físico y la conversación viva.",
+    whyItMatters:
+      "Si los datos públicos de internet se agotan como recurso de entrenamiento, la ventaja se mueve a quien tenga fuentes propietarias y renovables. Musk controla dos que nadie puede replicar: el volante y el timeline.",
+    question:
+      "En la era del agotamiento de datos, ¿cuánto vale ser el único lab con un sensor físico desplegado en millones de hogares — y deberíamos estar cómodos con quién lo controla?",
+    prompt:
+      "Analiza la ventaja de datos de xAI a partir de fuentes propietarias: la flota Tesla (vídeo del mundo real, multimodal, fresco, a escala) y la red X (texto humano en tiempo real, señal social). Evalúa su valor frente al agotamiento de datos públicos de entrenamiento. Compara con las fuentes de OpenAI, Anthropic y Google. Considera las implicaciones de privacidad y de concentración de poder. Termina con el coste del fallo si esa ventaja se materializa sin contrapesos.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 122,
+    title: "Si el robot llega antes que la renta",
+    category: "Humano post-trabajo",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "El debate del trabajo asumía que la IA automatizaría primero lo cognitivo y dejaría lo manual para más tarde. Optimus y los humanoides invierten el calendario: el trabajo físico repetitivo —almacén, línea, logística— puede caer a la vez que el cognitivo. Sin escalera de escape hacia 'oficios manuales'.",
+    whyItMatters:
+      "Las políticas de transición laboral asumen que la gente desplazada del conocimiento se reubica en trabajos físicos. Si ambos caen el mismo año, esa válvula de escape no existe, y la renta básica deja de ser idea marginal para volverse pura aritmética.",
+    question:
+      "Si el robot humanoide y el agente cognitivo maduran el mismo año, ¿hacia dónde migra el trabajador — o admitimos por fin que no hay hacia dónde?",
+    prompt:
+      "Analiza el escenario en que la automatización física (humanoides tipo Optimus, Figure) y la cognitiva (agentes) maduran simultáneamente, eliminando la hipótesis de reubicación laboral hacia oficios manuales. Evalúa implicaciones para empleo, renta básica, estructura social y legitimidad política. Distingue entre desplazamiento gradual y simultáneo. Sé directo sobre quién absorbe el excedente y qué le pasa a quien no.",
+    vertigo: 5,
+    bullshit: 1,
+  },
+  {
+    id: 123,
+    title: "FSD: la autonomía se mide en la cola, no en la media",
+    category: "Duelos incómodos",
+    addedOn: "2026-04-26",
+    horizon: "dated",
+    coreIdea:
+      "El FSD de Tesla reduce intervenciones a una cada 10.000 millas en autopista. Suena a éxito hasta que recuerdas que el despliegue masivo convierte la cola larga de fallos raros en sucesos estadísticamente seguros: con suficientes coches, lo improbable pasa todos los días, y a veces mata.",
+    whyItMatters:
+      "La autonomía física no se valida con la media, se valida con la cola. Un sistema excelente el 99,99% del tiempo, multiplicado por millones de trayectos, produce titulares trágicos garantizados. La pregunta ética no es si fallará, sino cuántos fallos toleramos a cambio de la utilidad agregada.",
+    question:
+      "¿Cuántas muertes por fallo de FSD son aceptables si el sistema, en agregado, mata menos que los conductores humanos — y por qué nos cuesta tanto decir el número en voz alta?",
+    prompt:
+      "Debate el dilema ético del despliegue de conducción autónoma a escala. Primero defiende que desplegar FSD es moralmente obligatorio si reduce la mortalidad agregada frente a conductores humanos. Luego argumenta por qué la distribución de esas muertes —algorítmica, opaca, concentrada en casos raros— importa más que el agregado. Usa teoría de la decisión, no intuición moral. Termina con el número que nadie quiere pronunciar.",
+    vertigo: 5,
+    bullshit: 1,
+  },
 ];
