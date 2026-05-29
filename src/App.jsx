@@ -13,7 +13,34 @@ const MODE_CATEGORIES = {
 
 const MODE_LIST = Object.keys(MODE_CATEGORIES);
 
-const categories = ["Todas", ...Array.from(new Set(CARDS.map((card) => card.category)))];
+// Cartas activas = todas menos las archivadas (retired). Archivar, no borrar.
+const ACTIVE_CARDS = CARDS.filter((card) => !card.retired);
+
+const categories = ["Todas", ...Array.from(new Set(ACTIVE_CARDS.map((card) => card.category)))];
+
+// Frescura: la "última edición" es la fecha addedOn más reciente del mazo.
+// Las cartas de esa edición se marcan como NEW (independiente del reloj real).
+const DATED_CARDS = ACTIVE_CARDS.filter((card) => card.addedOn);
+const LATEST_EDITION = DATED_CARDS.length
+  ? DATED_CARDS.reduce((max, card) => (card.addedOn > max ? card.addedOn : max), DATED_CARDS[0].addedOn)
+  : null;
+const RECENT_CARDS = LATEST_EDITION ? ACTIVE_CARDS.filter((card) => card.addedOn === LATEST_EDITION) : [];
+
+function isNewCard(card) {
+  return !!LATEST_EDITION && card.addedOn === LATEST_EDITION;
+}
+
+function editionMonth(addedOn) {
+  if (!addedOn) return "";
+  const [y, m] = addedOn.split("-");
+  return `${m}.${y}`;
+}
+
+function editionFull(addedOn) {
+  if (!addedOn) return "";
+  const [y, m, d] = addedOn.split("-");
+  return `${d}.${m}.${y}`;
+}
 
 const TREND_SYMBOL = {
   "up-strong": "▲▲",
@@ -101,7 +128,7 @@ function wrapAdversarial(prompt, isActive) {
 function getDailyCard() {
   const today = new Date();
   const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-  return CARDS[seed % CARDS.length];
+  return ACTIVE_CARDS[seed % ACTIVE_CARDS.length];
 }
 
 function formatDailyDate() {
@@ -129,8 +156,8 @@ function buildCrossPrompt(a, b) {
 }
 
 function pickCrossPair() {
-  const a = CARDS[Math.floor(Math.random() * CARDS.length)];
-  const otherCategory = CARDS.filter((c) => c.category !== a.category);
+  const a = ACTIVE_CARDS[Math.floor(Math.random() * ACTIVE_CARDS.length)];
+  const otherCategory = ACTIVE_CARDS.filter((c) => c.category !== a.category);
   const b = otherCategory[Math.floor(Math.random() * otherCategory.length)];
   return { a, b };
 }
@@ -203,7 +230,7 @@ export default function App() {
 
   const activePersonaje = PERSONAJES.find((p) => p.id === selectedPersonaje) || PERSONAJES[0];
   const personajeCards = useMemo(
-    () => cardsForPersonaje(activePersonaje, CARDS),
+    () => cardsForPersonaje(activePersonaje, ACTIVE_CARDS),
     [activePersonaje]
   );
 
@@ -239,8 +266,8 @@ export default function App() {
 
   const modeCards = useMemo(() => {
     const modeCats = MODE_CATEGORIES[activeMode];
-    if (!modeCats) return CARDS;
-    return CARDS.filter((card) => modeCats.includes(card.category));
+    if (!modeCats) return ACTIVE_CARDS;
+    return ACTIVE_CARDS.filter((card) => modeCats.includes(card.category));
   }, [activeMode]);
 
   const filteredCards = useMemo(() => {
@@ -248,7 +275,7 @@ export default function App() {
     return modeCards.filter((card) => card.category === selectedCategory);
   }, [modeCards, selectedCategory]);
 
-  const favoriteCards = CARDS.filter((card) => favorites.includes(card.id));
+  const favoriteCards = ACTIVE_CARDS.filter((card) => favorites.includes(card.id));
   const isFavorite = favorites.includes(currentCard.id);
 
   function resetCopyState() {
@@ -266,7 +293,7 @@ export default function App() {
   }
 
   function drawSimilarCard() {
-    const pool = CARDS.filter((card) => card.category === currentCard.category);
+    const pool = ACTIVE_CARDS.filter((card) => card.category === currentCard.category);
     const candidates = pool.length > 1 ? pool.filter((card) => card.id !== currentCard.id) : pool;
     const next = candidates[Math.floor(Math.random() * candidates.length)];
     setCurrentCard(next);
@@ -274,6 +301,16 @@ export default function App() {
     setCrossedCards(null);
     resetCopyState();
     track({ type: "draw", category: next.category, mode: activeMode });
+  }
+
+  function drawRecent() {
+    if (RECENT_CARDS.length === 0) return;
+    const next = RECENT_CARDS[Math.floor(Math.random() * RECENT_CARDS.length)];
+    setCurrentCard(next);
+    setShowFavorites(false);
+    setCrossedCards(null);
+    resetCopyState();
+    track({ type: "draw", category: next.category, mode: "Recientes" });
   }
 
   function drawCard() {
@@ -1309,6 +1346,66 @@ export default function App() {
           border-color: rgba(169, 156, 255, 0.5);
         }
 
+        /* ---------- Frescura: NEW badge, edición, fecha de carta ---------- */
+
+        .card-meta-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 16px;
+          flex-wrap: wrap;
+        }
+
+        .card-meta-row .category { margin-bottom: 0; }
+
+        .new-badge {
+          font-family: var(--mono);
+          font-size: 10px;
+          letter-spacing: 0.22em;
+          padding: 5px 10px;
+          border-radius: 999px;
+          background: rgba(94, 231, 163, 0.14);
+          border: 1px solid rgba(94, 231, 163, 0.55);
+          color: var(--green);
+        }
+
+        .metric--date {
+          color: var(--accent);
+          border-color: rgba(169, 156, 255, 0.32);
+          background: rgba(169, 156, 255, 0.06);
+        }
+
+        .edition-banner {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          align-items: baseline;
+          margin: 0 0 14px;
+          padding: 10px 16px;
+          border: 1px solid rgba(94, 231, 163, 0.32);
+          border-left: 4px solid var(--green);
+          border-radius: 10px;
+          background: rgba(94, 231, 163, 0.04);
+          font-family: var(--mono);
+          font-size: 12px;
+        }
+
+        .edition-label {
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: var(--green);
+        }
+
+        .edition-date {
+          color: var(--text);
+          font-weight: 600;
+        }
+
+        .edition-count {
+          color: var(--text-mute);
+          margin-left: auto;
+        }
+
         /* ---------- Responsive ---------- */
 
         @media (max-width: 900px) {
@@ -1514,7 +1611,7 @@ export default function App() {
           onClick={() => setDeckOpen(!deckOpen)}
           aria-expanded={deckOpen}
         >
-          <span>Conversation Deck · {CARDS.length} cartas</span>
+          <span>Conversation Deck · {ACTIVE_CARDS.length} cartas</span>
           <span className="chev">{deckOpen ? "△ Ocultar" : "▽ Abrir"}</span>
         </button>
 
@@ -1568,6 +1665,12 @@ export default function App() {
                 Más como esta
               </button>
 
+              {RECENT_CARDS.length > 0 && (
+                <button onClick={drawRecent}>
+                  Robar reciente
+                </button>
+              )}
+
               <button onClick={crossTwoCards}>
                 Cruzar dos cartas
               </button>
@@ -1589,10 +1692,18 @@ export default function App() {
               </button>
             </section>
 
+            {LATEST_EDITION && (
+              <div className="edition-banner">
+                <span className="edition-label">Última edición</span>
+                <span className="edition-date">{editionFull(LATEST_EDITION)}</span>
+                <span className="edition-count">{RECENT_CARDS.length} cartas nuevas</span>
+              </div>
+            )}
+
             <p className="counter">
               {crossedCards
                 ? "Intersección activa · dos cartas cruzadas"
-                : `Cartas disponibles en esta selección: ${filteredCards.length} / ${CARDS.length}`}
+                : `Cartas disponibles en esta selección: ${filteredCards.length} / ${ACTIVE_CARDS.length}`}
             </p>
 
             {crossedCards ? (
@@ -1647,7 +1758,10 @@ export default function App() {
             ) : (
               visibleCards.map((card) => (
                 <article className="card" key={card.id}>
-                  <div className="category">{card.category}</div>
+                  <div className="card-meta-row">
+                    <span className="category">{card.category}</span>
+                    {isNewCard(card) && <span className="new-badge">NEW</span>}
+                  </div>
                   <h2>{card.title}</h2>
 
                   <div className="grid">
@@ -1673,9 +1787,12 @@ export default function App() {
                   </div>
 
                   <div className="metrics">
-                    <div className="metric">Carta: {card.id} / {CARDS.length}</div>
+                    <div className="metric">Carta: {card.id} / {ACTIVE_CARDS.length}</div>
                     <div className="metric">Vértigo: {card.vertigo}/5</div>
                     <div className="metric">Bullshit: {card.bullshit}/5</div>
+                    {card.horizon === "dated" && card.addedOn && (
+                      <div className="metric metric--date">lectura de {editionMonth(card.addedOn)}</div>
+                    )}
                   </div>
 
                   <div className="note">

@@ -47,7 +47,7 @@ export const PERSONAJES = [
     name: "Elon Musk",
     role: "xAI · Tesla",
     line: "Convirtió capital y velocidad de construcción en compute. El resto está por verse.",
-    keywords: ["Musk", "xAI", "Grok", "Tesla", "Optimus"],
+    keywords: ["Musk", "xAI", "Grok", "Tesla", "Optimus", "FSD", "Colossus"],
   },
   {
     id: "aschenbrenner",
