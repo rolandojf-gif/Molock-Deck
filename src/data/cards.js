@@ -1856,4 +1856,140 @@ export const CARDS = [
     vertigo: 5,
     bullshit: 1,
   },
+  {
+    id: 124,
+    title: "Kimi K3: el tercer shockwave",
+    category: "Labs en guerra",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "Moonshot libera Kimi K3: 2,8 billones de parámetros MoE (896 expertos, 16 activos), contexto de un millón de tokens, cuarto del frontier mundial —solo por detrás de Fable 5 y GPT-5.6 Sol, por delante de Opus 4.8— y con pesos abiertos bajo licencia MIT modificada. La narrativa 'modelos chinos baratos' murió: esto es capacidad premium, abierta y a $3/$15 el millón de tokens.",
+    whyItMatters:
+      "Si el frontier se replica abierto con meses de retraso en vez de años, el moat de los labs cerrados se comprime al intervalo entre release y réplica. Cada shockwave chino (DeepSeek, K2, K3) acorta ese intervalo y fuerza otra ronda de compresión de precios que solo aguantan los balances más profundos.",
+    question:
+      "¿Qué queda del moat occidental si el cuarto mejor modelo del mundo regala los pesos y cobra una fracción por token?",
+    prompt:
+      "Analiza el impacto de Kimi K3 (2,8T parámetros MoE, open weights bajo MIT modificada, cuarto en benchmarks frontier, $3/$15 por millón de tokens) sobre la economía de los labs cerrados occidentales. Modela el moat como el intervalo temporal entre release frontier y réplica abierta equivalente, y estima qué pasa con márgenes y pricing si ese intervalo cae de años a meses. Compara con el efecto DeepSeek de 2025. Termina con quién sobrevive a tres shockwaves más.",
+    vertigo: 4,
+    bullshit: 1,
+  },
+  {
+    id: 125,
+    title: "Fable y Mythos: mismo dios, dos caras",
+    category: "AGI y Bostrom",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "Anthropic estrenó la clase Mythos con un movimiento inédito: el mismo modelo, vendido dos veces. Fable 5 para el público, con clasificadores que desvían las peticiones sensibles (ciber, bio, destilación) a un modelo menor. Mythos 5, sin esas barreras, solo para ciberdefensores e infraestructura aprobados vía Project Glasswing, junto al gobierno de EE.UU.",
+    whyItMatters:
+      "Inaugura el acceso por estratos: la capacidad máxima ya no se compra, se concede tras vetting. El trilema de Bostrom deja de ser filosofía — el escenario 'AGI controlada por alguien' empieza exactamente así: con una lista de aprobados que tú no puedes auditar.",
+    question:
+      "¿Quién vigila la lista de los aprobados — y qué pasa cuando la capacidad que te niegan es la que decide tu competitividad?",
+    prompt:
+      "Analiza el modelo de acceso por estratos inaugurado con Claude Fable 5 (público, con clasificadores que desvían dominios sensibles) y Claude Mythos 5 (sin esas barreras, solo para organizaciones aprobadas vía Project Glasswing). Evalúa: quién decide los criterios de aprobación, qué incentivos crea para labs y gobiernos, si es captura regulatoria o seguridad genuina, y cómo escala este esquema cuando la brecha de capacidad entre estratos crezca. Conecta con el trilema de Bostrom. Sé específico sobre los mecanismos de rendición de cuentas que faltan.",
+    vertigo: 5,
+    bullshit: 1,
+  },
+  {
+    id: 126,
+    title: "18 días a oscuras: el kill-switch es real",
+    category: "Señal IA del día",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "El 12 de junio, el Departamento de Comercio de EE.UU. ordenó suspender el acceso de extranjeros a dos modelos frontier con ~90 minutos de margen. En horas estaban retirados de AWS, Google Cloud, Azure y las APIs directas, en todo el mundo. Volvieron el 30 de junio, tras vetting. Primera vez que un gobierno apaga un modelo frontier comercial.",
+    whyItMatters:
+      "El acceso a inteligencia frontier ya es formalmente condicional. Toda empresa que construye sobre un modelo americano ha aprendido que su stack cognitivo puede desaparecer por orden ejecutiva de un gobierno que no es el suyo, sin preaviso y sin recurso. La dependencia dejó de ser riesgo técnico: es riesgo geopolítico.",
+    question:
+      "Si tu capa de inteligencia puede apagarse por decreto en 90 minutos, ¿en qué sentido es tuya?",
+    prompt:
+      "Analiza el precedente del apagón de junio de 2026: un gobierno ordenó suspender globalmente el acceso a dos modelos frontier comerciales durante 18 días, con 90 minutos de preaviso. Evalúa las consecuencias para: empresas no americanas que dependen de modelos americanos, la credibilidad de la nube como infraestructura neutral, los incentivos para soberanía de compute y modelos propios, y la posición negociadora de los labs frente a su gobierno. Compara con precedentes en semiconductores y SWIFT. Termina con qué debería hacer hoy una empresa europea o asiática que depende de un solo proveedor frontier.",
+    vertigo: 5,
+    bullshit: 1,
+  },
+  {
+    id: 127,
+    title: "Sol: la carrera se gana en el denominador",
+    category: "Duelos incómodos",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "GPT-5.6 Sol reclama el estado del arte en coding no solo por puntuación: lo hace con la mitad de tokens, en la mitad de tiempo y un tercio más barato que Fable 5, y corre a 750 tokens/segundo sobre Cerebras. Cuando los modelos empatan en inteligencia, la frontera se muda al denominador: capacidad por token, por segundo y por vatio.",
+    whyItMatters:
+      "El lab que piensa igual de bien gastando la mitad convierte tu factura en su presupuesto de escalado. La eficiencia de inferencia no es una métrica de ingeniería: es la variable que decide quién financia la siguiente generación y quién muere refinanciándose.",
+    question:
+      "¿Seguimos midiendo inteligencia, o medimos coste unitario — y cuál de las dos decide realmente quién sobrevive la década?",
+    prompt:
+      "Analiza el giro de la carrera frontier hacia la eficiencia de inferencia usando GPT-5.6 Sol como caso: paridad o superioridad en benchmarks con ~50% menos tokens, ~50% menos latencia y ~33% menos coste que su rival directo, más inferencia a 750 tok/s en hardware especializado. Modela la dinámica competitiva: cómo la ventaja en coste unitario se convierte en presupuesto de entrenamiento, qué pasa con los labs con márgenes negativos, y si la eficiencia es moat defendible o se copia en un ciclo. Termina con una predicción sobre qué lab quiebra o se vende primero por economía de inferencia.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 128,
+    title: "No compites con la IA: compites con el enjambre",
+    category: "Humano post-trabajo",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "Las dos releases frontier de julio traen multiagente de serie: Kimi K3 Swarm Max lanza sub-agentes paralelos entrenados con RL específico, y el modo ultra de GPT-5.6 descompone trabajo complejo entre subagentes. La unidad de trabajo cognitivo ya no es el modelo ni el agente: es el enjambre coordinado.",
+    whyItMatters:
+      "El benchmark relevante para tu empleo dejó de ser 'qué hace un modelo en una hora' y pasó a ser 'qué hacen cien sub-agentes coordinados en una tarde'. En pruebas tempranas de Fable 5, una migración que habría costado dos meses a un equipo entero se hizo en un día. La aritmética laboral no cambió de precio: cambió de orden de magnitud.",
+    question:
+      "Si el trabajo de un equipo entero cuesta lo que una suscripción con acceso a Swarm, ¿qué defiende exactamente tu contrato?",
+    prompt:
+      "Analiza el paso del agente individual al enjambre multiagente como unidad de trabajo cognitivo (Kimi K3 Swarm Max, modo ultra de GPT-5.6, casos como migraciones de código de meses comprimidas a días). Evalúa qué tipos de trabajo del conocimiento resisten mejor la descomposición en sub-tareas paralelas y cuáles caen primero. Distingue entre trabajo verificable y no verificable. Sé brutalmente concreto: lista cinco roles reales, estima su horizonte, y di qué haría cada uno este año si te tomara en serio.",
+    vertigo: 5,
+    bullshit: 1,
+  },
+  {
+    id: 129,
+    title: "El lease de 6.300 millones",
+    category: "Moloch y teoría de juegos",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "Reflection AI activó un contrato de $6.300M por compute en el complejo Colossus 2 de Memphis, asegurando chips GB300 hasta 2029 para entrenar modelos abiertos 'americanos'. El compute ya se firma como los tratados: plurianual, con cláusulas, y explícitamente contra el bloque rival.",
+    whyItMatters:
+      "Cuando la capacidad de entrenamiento se reserva por contrato a tres años vista, la carrera deja de decidirse en el algoritmo y se decide en la firma: quien no aseguró compute en 2026 no entrena frontier en 2028, tenga el talento que tenga. Es el cierre de la ventana de entrada convertido en cláusula contractual.",
+    question:
+      "¿Puede existir un 'open source americano' financiado por leases de miles de millones, o la apertura es solo el logotipo del bloque?",
+    prompt:
+      "Analiza el lease de $6.300M de Reflection AI en Colossus 2 (GB300 hasta 2029, para modelos open-weight 'americanos') como síntoma de la financiarización del compute. Evalúa: el compute como activo estratégico reservable por contrato, qué hace eso con la ventana de entrada de nuevos labs, la paradoja de un movimiento open-weight que exige capital cerrado de miles de millones, y si 'abierto americano' vs 'abierto chino' es competencia real o teatro de bloques. Usa teoría de juegos de compromisos irreversibles. Termina con quién queda estructuralmente fuera.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 130,
+    title: "Europa: 125 millones contra 6.300",
+    category: "Duelos incómodos",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "SPRIND lanza el Next Frontier AI Challenge: €125M para crear tres labs frontier europeos, diez equipos, 24 meses de compute subvencionado. El mismo mes, un solo actor americano firmó $6.300M de compute de una tacada. No es una diferencia de estrategia: son dos órdenes de magnitud.",
+    whyItMatters:
+      "Si el ticket de entrada al frontier se mide en gigavatios y miles de millones, la iniciativa europea no es un plan de competencia: es un programa de dignidad. La pregunta incómoda no es si Europa puede alcanzar el frontier, sino si prefiere no mirar la aritmética que ya respondió que no.",
+    question:
+      "¿Qué es peor para Europa: no intentarlo, o intentarlo a una escala que confirma ante todos que ya no compite?",
+    prompt:
+      "Compara el Next Frontier AI Challenge europeo (€125M, tres labs objetivo, diez equipos, 24 meses de compute) con la escala real del frontier en 2026 (leases individuales de $6.300M, capex de hyperscalers >$400B). Primero construye el mejor caso posible para la iniciativa europea: nichos, talento, regulación como ventaja, eficiencia forzada al estilo DeepSeek. Luego demuélelo con la aritmética. Termina con la única estrategia europea que consideras viable de verdad, aunque sea humillante o políticamente invendible.",
+    vertigo: 4,
+    bullshit: 2,
+  },
+  {
+    id: 131,
+    title: "La carrera real ya no está en el frontier",
+    category: "Señal IA del día",
+    addedOn: "2026-07-18",
+    horizon: "dated",
+    coreIdea:
+      "Los open weights chinos ya son el 41% de las descargas de Hugging Face, superando a los americanos, y los seis modelos más usados de OpenRouter son abiertos y chinos. Mientras los labs cerrados pelean por el último punto de benchmark, otro bloque se queda la capa de distribución: lo que de verdad corre en la infraestructura del mundo.",
+    whyItMatters:
+      "El frontier decide el techo; la distribución decide el suelo sobre el que todos construyen. Si el software del mundo se recompila sobre pesos chinos, el estándar de facto —formatos, tooling, sesgos, dependencias— se fija en Hangzhou aunque el SOTA viva en San Francisco. Así ganó Android, no el iPhone.",
+    question:
+      "¿Importa más quién tiene el mejor modelo, o de quién son los pesos que ejecuta todo el mundo que no puede pagar el mejor modelo?",
+    prompt:
+      "Analiza la tesis de que la carrera decisiva de la IA ya no es por el frontier sino por la capa de distribución: open weights chinos con el 41% de descargas de Hugging Face y el top de uso en OpenRouter, frente a labs cerrados americanos con el SOTA. Usa la analogía Android/iOS y la historia de los estándares de facto (x86, TCP/IP). Evalúa qué captura realmente quien domina la distribución abierta: telemetría no, pero sí tooling, formatos, hábitos y dependencia de ecosistema. Termina con si Occidente debería responder liberando pesos frontier, y qué perdería al hacerlo.",
+    vertigo: 4,
+    bullshit: 1,
+  },
 ];

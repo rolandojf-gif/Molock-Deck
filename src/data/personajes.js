@@ -12,14 +12,14 @@ export const PERSONAJES = [
     name: "Sam Altman",
     role: "OpenAI",
     line: "El jugador de póker. Vende inevitabilidad y reparte sus cartas según quién esté sentado a la mesa.",
-    keywords: ["Altman", "OpenAI"],
+    keywords: ["Altman", "OpenAI", "GPT-5.6"],
   },
   {
     id: "amodei",
     name: "Dario Amodei",
     role: "Anthropic",
     line: "El físico teórico que quiere resolver la ecuación antes de encender el reactor.",
-    keywords: ["Amodei", "Dario", "Anthropic", "Constitutional AI"],
+    keywords: ["Amodei", "Dario", "Anthropic", "Constitutional AI", "Fable", "Mythos"],
   },
   {
     id: "hassabis",
@@ -62,6 +62,13 @@ export const PERSONAJES = [
     role: "DeepSeek",
     line: "Demostró que el bloqueo no bloquea: eficiencia como respuesta a la sanción.",
     keywords: ["DeepSeek", "Liang", "Wenfeng"],
+  },
+  {
+    id: "yang",
+    name: "Yang Zhilin",
+    role: "Moonshot · Kimi",
+    line: "El tercer shockwave tiene autor. Abrió los pesos del cuarto mejor modelo del mundo y llamó a eso estrategia.",
+    keywords: ["Moonshot", "Kimi", "Yang Zhilin", "Swarm"],
   },
 ];
 
