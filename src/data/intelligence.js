@@ -39,7 +39,7 @@ function quarter(date) {
 }
 
 // ---------------------------------------------------------------------------
-// Moloch Signal — pool de cierres geopoliticos (longitud 7)
+// Moloch Signal — pool de cierres geopoliticos (longitud 10)
 // ---------------------------------------------------------------------------
 
 const SIGNAL_POOL = [
@@ -71,10 +71,22 @@ const SIGNAL_POOL = [
     quote: "La carrera no la gana el modelo más inteligente. La gana quien aguante más tiempo perdiendo dinero.",
     context: "Márgenes de inferencia frontier por debajo del 40% para todos menos Anthropic.",
   },
+  {
+    quote: "Durante 18 días, la inteligencia más avanzada del mundo estuvo apagada por decreto. Todos entendieron quién manda.",
+    context: "Orden de Comercio del 12 de junio: 90 minutos de margen, apagón global de dos modelos frontier, vetting antes de volver.",
+  },
+  {
+    quote: "El SOTA vive en San Francisco. Los pesos que ejecuta el resto del mundo se suben desde Hangzhou y Beijing.",
+    context: "Open weights chinos: 41% de las descargas de Hugging Face; los seis modelos más usados de OpenRouter.",
+  },
+  {
+    quote: "La capacidad máxima ya no se vende. Se concede, con lista de aprobados y cláusula tácita de revocación.",
+    context: "Fable público con clasificadores; Mythos solo para organizaciones vetadas vía Glasswing. El estrato es el producto.",
+  },
 ];
 
 // ---------------------------------------------------------------------------
-// Ticker — pool de sets de señales (longitud 7)
+// Ticker — pool de sets de señales (longitud 9)
 // ---------------------------------------------------------------------------
 
 const TICKER_POOL = [
@@ -83,7 +95,7 @@ const TICKER_POOL = [
     { time: "14:31", text: "Optimus V3: primera tarea autónoma en Fremont sin teleoperador" },
     { time: "13:08", text: "DeepSeek V4.1 sample apareció en HuggingFace bajo licencia abierta" },
     { time: "11:15", text: "Stargate Texas frena por permisos eléctricos: 4 GW bloqueados" },
-    { time: "10:42", text: "Anthropic memo interno filtrado sobre alignment dataset Claude 4.7" },
+    { time: "10:42", text: "Anthropic memo interno filtrado sobre alignment dataset Fable 5" },
   ],
   [
     { time: "17:20", text: "xAI confirma Colossus 2 operativo con ~1M GPUs en Memphis" },
@@ -104,7 +116,7 @@ const TICKER_POOL = [
     { time: "15:12", text: "UE activa fase 2 del AI Act: labs frontier evitan deployment en territorio" },
     { time: "13:39", text: "Claude Code supera 1M de desarrolladores activos mensuales" },
     { time: "11:50", text: "Nvidia Blackwell Ultra a full output; cola de pedidos hasta 2027" },
-    { time: "09:14", text: "Meta retrasa Llama 5; tercer investigador senior se va a Anthropic" },
+    { time: "09:14", text: "Muse Spark 1.1 de Meta apuesta por contexto 1M; tracción por ver" },
   ],
   [
     { time: "16:58", text: "Stargate fase 1 online: primer entrenamiento a escala gigavatio" },
@@ -127,6 +139,20 @@ const TICKER_POOL = [
     { time: "11:36", text: "AMD MI400 gana cuota en hyperscalers de segundo nivel" },
     { time: "09:58", text: "Yudkowsky publica respuesta a Aschenbrenner: el debate se recalienta" },
   ],
+  [
+    { time: "17:41", text: "Moonshot libera Kimi K3: 2,8T MoE, cuarto del frontier mundial" },
+    { time: "15:16", text: "K3 promete pesos en Hugging Face el 27 de julio bajo MIT modificada" },
+    { time: "13:02", text: "Fortune habla de nuevo shock DeepSeek en mercados tras el release de K3" },
+    { time: "11:27", text: "GPT-5.6 Sol corre a 750 tok/s sobre Cerebras: inferencia como espectáculo" },
+    { time: "09:35", text: "K3 Swarm Max: sub-agentes paralelos entrenados con RL propio de Moonshot" },
+  ],
+  [
+    { time: "18:05", text: "OpenAI lanza la familia GPT-5.6: Sol, Terra y Luna" },
+    { time: "16:12", text: "Reflection AI activa lease de $6.3B en Colossus 2 con GB300 hasta 2029" },
+    { time: "14:23", text: "Comercio levanta los controles sobre Fable 5 y Mythos 5 tras 18 días de apagón" },
+    { time: "12:08", text: "SPRIND lanza €125M para crear tres labs frontier europeos" },
+    { time: "10:19", text: "OpenRouter: los seis modelos más usados ya son abiertos y chinos" },
+  ],
 ];
 
 // ---------------------------------------------------------------------------
@@ -143,11 +169,11 @@ const VECTORS_PRIMARY = [
         level: "Extreme",
         headline: "Anthropic captura enterprise. OpenAI defiende consumer. xAI sorprende en compute. Meta sangra talento.",
         rows: [
-          { name: "OpenAI", trend: "up", note: "GPT-5.5 + Sora 2 + agentes nativos en macOS/iOS" },
-          { name: "Anthropic", trend: "up-strong", note: "Claude 4.7 lidera coding; ARR >$15B" },
+          { name: "OpenAI", trend: "up", note: "GPT-5.6 + Sora 2 + agentes nativos en macOS/iOS" },
+          { name: "Anthropic", trend: "up-strong", note: "Fable 5 lidera coding; ARR >$15B" },
           { name: "Google DeepMind", trend: "flat", note: "Gemini 3 sólido, no diferenciador" },
-          { name: "Meta", trend: "down", note: "Llama 5 retrasado; éxodo a xAI y Anthropic" },
-          { name: "xAI", trend: "up", note: "Grok 4 frontier-tier; Colossus 2 con 1M GPUs" },
+          { name: "Meta", trend: "down", note: "Muse Spark sin tracción frontier; éxodo a xAI y Anthropic" },
+          { name: "xAI", trend: "up", note: "Grok 4.5 frontier-tier; Colossus 2 con 1M GPUs" },
         ],
         signal: "Tres labs occidentales superan $10B ARR. La carrera ya no es técnica: es financiera.",
         risk: "Concentración de capital — 4 actores controlan ~90% del compute frontier global.",
@@ -167,7 +193,7 @@ const VECTORS_PRIMARY = [
       },
       {
         level: "Extreme",
-        headline: "xAI irrumpe: Colossus 2 cambia el orden de compute. Grok 4 ya es frontier de pleno derecho.",
+        headline: "xAI irrumpe: Colossus 2 cambia el orden de compute. Grok 4.5 ya es frontier de pleno derecho.",
         rows: [
           { name: "xAI", trend: "up-strong", note: "Colossus 2 ~1M GPUs; el mayor cluster individual del mundo" },
           { name: "OpenAI", trend: "flat", note: "Defiende posición; Stargate aún ramping" },
@@ -219,9 +245,35 @@ const VECTORS_PRIMARY = [
       },
       {
         level: "Extreme",
+        headline: "La era Mythos: Anthropic estrena clase sobre Opus, OpenAI responde en 30 días con Sol. Moonshot se sienta a la mesa.",
+        rows: [
+          { name: "Anthropic", trend: "up-strong", note: "Fable 5 SOTA en casi todo; primer modelo Mythos-class público" },
+          { name: "OpenAI", trend: "up-strong", note: "GPT-5.6 Sol reclama coding con la mitad de tokens" },
+          { name: "Moonshot", trend: "up-strong", note: "Kimi K3 cuarto del frontier, con pesos abiertos" },
+          { name: "Google DeepMind", trend: "flat", note: "Digiere Gemini 3; siguiente movimiento en cocina" },
+          { name: "Meta", trend: "down", note: "Muse Spark compite en contexto, no en frontier" },
+        ],
+        signal: "Dos releases frontier en 30 días y un tercero abierto: la ventaja ya se mide en semanas.",
+        risk: "Nadie amortiza un modelo antes de que el siguiente lo devalúe. La cadencia es el nuevo riesgo financiero.",
+      },
+      {
+        level: "High",
+        headline: "Kimi K3 redefine 'abierto': el cuarto mejor modelo del mundo, gratis de pesos.",
+        rows: [
+          { name: "Moonshot", trend: "up-strong", note: "2,8T MoE abierto; solo Fable 5 y Sol por delante" },
+          { name: "DeepSeek", trend: "up", note: "La eficiencia ya no es solo suya; la corona abierta se disputa" },
+          { name: "Anthropic", trend: "flat", note: "Premium intacto de momento; presión creciente abajo" },
+          { name: "OpenAI", trend: "flat", note: "Presión de precio en API; defiende con eficiencia de Sol" },
+          { name: "Meta", trend: "down-strong", note: "Su tesis open source la ejecuta China. Otra vez." },
+        ],
+        signal: "El moat cerrado se mide ahora en meses entre release frontier y réplica abierta equivalente.",
+        risk: "Tercer shock chino de precios en 18 meses: el suelo sigue sin aparecer.",
+      },
+      {
+        level: "Extreme",
         headline: "Anthropic dispara revenue y refuerza la narrativa de confianza. El enterprise se decanta.",
         rows: [
-          { name: "Anthropic", trend: "up-strong", note: "Claude 4.7 estándar de facto en coding enterprise" },
+          { name: "Anthropic", trend: "up-strong", note: "Fable 5 estándar de facto en coding enterprise" },
           { name: "OpenAI", trend: "flat", note: "Domina consumo; enterprise más disputado" },
           { name: "Google DeepMind", trend: "up", note: "Gemini gana cuota en pymes vía Workspace" },
           { name: "xAI", trend: "flat", note: "Grok crece en consumo, ausente en enterprise serio" },
@@ -299,6 +351,18 @@ const VECTORS_PRIMARY = [
         risk: "Compute construido sin energía firmada es capital varado esperando un enchufe.",
       },
       {
+        level: "High",
+        headline: "El compute se financiariza: leases plurianuales convierten capacidad futura en activo negociable.",
+        rows: [
+          { name: "Reflection AI", trend: "up-strong", note: "$6.3B en Colossus 2; GB300 asegurados hasta 2029" },
+          { name: "Nvidia", trend: "up", note: "Vende años de producción futura por contrato" },
+          { name: "Cerebras", trend: "up", note: "Sol a 750 tok/s: la inferencia especializada gana estatus" },
+          { name: "Hyperscalers", trend: "flat", note: "Compiten ahora con labs por su propia capacidad" },
+        ],
+        signal: "Quien no firmó compute en 2026 no entrena frontier en 2028. La firma es la carrera.",
+        risk: "Contratos a tres años sobre hardware que se deprecia en 18 meses: alguien queda atrapado.",
+      },
+      {
         level: "Medium",
         headline: "Refrigeración líquida pasa de opción a requisito. La densidad térmica redefine el datacenter.",
         rows: [
@@ -366,6 +430,18 @@ const VECTORS_PRIMARY = [
         ],
         signal: "Bloquear el acceso a chips premium aceleró la innovación que pretendía frenar. Backfire de manual.",
         risk: "China optimizó tanto que ahora exporta eficiencia barata al resto del mundo.",
+      },
+      {
+        level: "Extreme",
+        headline: "Kimi K3: el tercer shockwave. La narrativa 'chino = barato' muere; ahora es premium y abierto.",
+        rows: [
+          { name: "Moonshot", trend: "up-strong", note: "2,8T MoE, cuarto del frontier; pesos prometidos el 27 jul" },
+          { name: "DeepSeek", trend: "up", note: "Referencia de eficiencia; K3 le disputa la corona abierta" },
+          { name: "Alibaba", trend: "up", note: "Qwen mantiene el dominio de uso en su esfera" },
+          { name: "Huawei", trend: "up", note: "El stack doméstico entrena frontier sin pedir permiso" },
+        ],
+        signal: "41% de las descargas de Hugging Face ya son chinas. La capa de distribución cambió de manos.",
+        risk: "Si el estándar de facto del open source es chino, el tooling global hereda sus defaults.",
       },
       {
         level: "Medium",
@@ -459,6 +535,18 @@ const VECTORS_PRIMARY = [
         ],
         signal: "Sin verificación, todo acuerdo de IA es una servilleta firmada que ambos pueden romper sin coste.",
         risk: "La diplomacia da cobertura política mientras la carrera real continúa intacta debajo.",
+      },
+      {
+        level: "Extreme",
+        headline: "El kill-switch estrenado: Comercio apaga dos modelos frontier 18 días. El acceso condicional ya es doctrina.",
+        rows: [
+          { name: "EE.UU.", trend: "up", note: "Demuestra que puede apagar el frontier mundial a voluntad" },
+          { name: "Labs", trend: "down", note: "Soberanía cero frente a su propio gobierno; 90 min de margen" },
+          { name: "UE", trend: "down", note: "Aprende que depender de modelos americanos es riesgo político" },
+          { name: "India · Golfo", trend: "up", note: "Aceleran modelos y compute propios tras el precedente" },
+        ],
+        signal: "El precedente vale más que el apagón: todo acceso frontier lleva ahora cláusula tácita de revocación.",
+        risk: "Cada gobierno del mundo acaba de recibir la misma idea gratis.",
       },
       {
         level: "High",
@@ -609,6 +697,18 @@ const VECTORS_PRIMARY = [
         risk: "Una generación de empresas SaaS descubre que vendía fricción, no valor.",
       },
       {
+        level: "High",
+        headline: "El multiagente se vuelve producto de serie: Swarm Max y modo ultra empaquetan el enjambre.",
+        rows: [
+          { name: "Moonshot", trend: "up-strong", note: "K3 Swarm Max: sub-agentes paralelos vía RL propio" },
+          { name: "OpenAI", trend: "up", note: "Modo ultra de GPT-5.6 descompone trabajo entre subagentes" },
+          { name: "Claude Code", trend: "up", note: "Fable 5: migraciones de meses comprimidas a días" },
+          { name: "Enterprise", trend: "flat", note: "Gobernanza de enjambres: todavía no existe" },
+        ],
+        signal: "La unidad de trabajo dejó de ser el agente. Es el enjambre coordinado y facturable.",
+        risk: "Cien sub-agentes cometen errores coordinados a la velocidad de cien sub-agentes.",
+      },
+      {
         level: "Medium",
         headline: "Adopción real vs hype: los pilots maduran a producción, pero el ROI aún se discute.",
         rows: [
@@ -636,24 +736,24 @@ const VECTORS_SECONDARY = [
     variants: [
       {
         level: "Medium",
-        headline: "Inferencia frontier a $0.50 / M tokens output. Suelo no encontrado.",
+        headline: "El tablero de precios de julio: del premium Mythos al ancla abierta china.",
         rows: [
-          { name: "GPT-5.5", trend: "flat", note: "$5 / $15 input/output por M tokens" },
-          { name: "Claude 4.7", trend: "flat", note: "$3 / $15 — premium por reliability enterprise" },
-          { name: "Gemini 3 Pro", trend: "down", note: "$2 / $8 — Google subsidia para defender share" },
-          { name: "DeepSeek V4 (open)", trend: "down-strong", note: "$0.14 / $0.28 hosted; pesos abiertos" },
+          { name: "Fable 5", trend: "flat", note: "$10 / $50 — premium Mythos-class asumido sin fuga visible" },
+          { name: "GPT-5.6 Terra", trend: "down", note: "Rendimiento GPT-5.6-tier a precio de gama media" },
+          { name: "Kimi K3 (open)", trend: "down-strong", note: "$3 / $15 con pesos abiertos: nueva ancla de precio" },
+          { name: "DeepSeek V4 (open)", trend: "down", note: "$0.14 / $0.28 hosted; el suelo sigue siendo suyo" },
         ],
-        signal: "Margen bruto de inferencia frontier <40% para todos menos Anthropic.",
-        risk: "Si DeepSeek mantiene paridad funcional, Occidente vende bajo coste en 2027.",
+        signal: "El precio del frontier ya no lo fija el líder: lo condiciona el cuarto clasificado abierto.",
+        risk: "Premium sostenible solo donde 'casi tan bueno' no baste. Ese territorio se encoge cada release.",
       },
       {
         level: "High",
         headline: "DeepSeek arrastra el precio al suelo: la inferencia open hostea por debajo de $0.30.",
         rows: [
           { name: "DeepSeek V4", trend: "down-strong", note: "$0.14 / $0.28 — referencia de precio global" },
-          { name: "GPT-5.5", trend: "down", note: "Recorta API para no perder developers" },
+          { name: "GPT-5.6", trend: "down", note: "Recorta API para no perder developers" },
           { name: "Gemini 3", trend: "down", note: "Subsidio agresivo vía Google Cloud" },
-          { name: "Claude 4.7", trend: "flat", note: "No compite en precio; vende fiabilidad" },
+          { name: "Fable 5", trend: "flat", note: "No compite en precio; vende fiabilidad" },
         ],
         signal: "Cuando el suelo lo fija un actor sin presión de márgenes, todos los demás sangran.",
         risk: "Una guerra de precios que ninguno gana y que solo el de bolsillo más hondo sobrevive.",
@@ -665,7 +765,7 @@ const VECTORS_SECONDARY = [
           { name: "Distillation", trend: "up-strong", note: "Modelos enterprise destilados, baratos y específicos" },
           { name: "Open weights", trend: "up", note: "Base para destilar sin pagar al lab frontier" },
           { name: "Frontier API", trend: "down", note: "Se reserva para tareas que de verdad lo exigen" },
-          { name: "Claude 4.7", trend: "flat", note: "Premium en lo que la destilación no alcanza" },
+          { name: "Fable 5", trend: "flat", note: "Premium en lo que la destilación no alcanza" },
         ],
         signal: "La mayoría de tareas no necesitan frontier. Necesitan suficientemente bueno y barato.",
         risk: "Si el 90% del trabajo se destila, el revenue frontier se concentra en un nicho pequeño.",
@@ -675,12 +775,24 @@ const VECTORS_SECONDARY = [
         headline: "Compresión de márgenes: el coste por token cae más rápido que el precio que el mercado tolera.",
         rows: [
           { name: "Inferencia", trend: "down", note: "Coste por token en caída libre trimestre a trimestre" },
-          { name: "GPT-5.5", trend: "down", note: "Presión por igualar el precio de los abiertos" },
+          { name: "GPT-5.6", trend: "down", note: "Presión por igualar el precio de los abiertos" },
           { name: "Anthropic", trend: "flat", note: "Único con margen sano vía premium enterprise" },
           { name: "Caching / batch", trend: "up", note: "Optimizaciones que rescatan parte del margen" },
         ],
         signal: "Vender inteligencia barata a escala sin quemar caja sigue siendo el problema no resuelto.",
         risk: "El que no tenga distribución propia o premium defendible no llega a 2028.",
+      },
+      {
+        level: "High",
+        headline: "La paradoja de julio: el mejor modelo cuesta $10/$50; el cuarto mejor, $3/$15 con pesos gratis.",
+        rows: [
+          { name: "Fable 5", trend: "flat", note: "$10 / $50: el premium Mythos se paga, de momento" },
+          { name: "GPT-5.6 Sol", trend: "up", note: "Un tercio más barato que Fable en tareas equivalentes" },
+          { name: "Kimi K3", trend: "down-strong", note: "$3 / $15 y pesos abiertos: reescribe el rate card global" },
+          { name: "Distillation", trend: "up", note: "K3 bajo MIT modificada: base legal para destilar barato" },
+        ],
+        signal: "La distancia entre el mejor y el cuarto se paga a 3x el precio. Cada release la estrecha.",
+        risk: "El día que 'casi Fable' baste para tu caso de uso, el premium se evapora sin previo aviso.",
       },
       {
         level: "Medium",
