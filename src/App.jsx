@@ -66,6 +66,35 @@ function getStoredNotes() {
   }
 }
 
+function getStoredSeen() {
+  try {
+    return JSON.parse(localStorage.getItem("moloch-seen")) || [];
+  } catch {
+    return [];
+  }
+}
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Racha de visitas: se actualiza una vez por día natural. Si faltas un día, cae a 1.
+function updateStreak() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("moloch-streak")) || { last: null, count: 0, best: 0 };
+    const today = dateKey(new Date());
+    if (stored.last === today) return stored;
+    const yesterday = dateKey(new Date(Date.now() - 86400000));
+    const count = stored.last === yesterday ? stored.count + 1 : 1;
+    const best = Math.max(count, stored.best || 0);
+    const updated = { last: today, count, best };
+    localStorage.setItem("moloch-streak", JSON.stringify(updated));
+    return updated;
+  } catch {
+    return { last: null, count: 1, best: 1 };
+  }
+}
+
 function logActivity(entry) {
   try {
     const raw = JSON.parse(localStorage.getItem("moloch-activity") || "[]");
@@ -114,9 +143,55 @@ function computeAudit(events) {
   };
 }
 
+// Logros: se calculan sobre actividad completa + estado persistido. Tono terminal, no parque infantil.
+const ACHIEVEMENTS = [
+  { id: "first-draw", label: "Primera activación", hint: "Roba tu primera carta", test: (s) => s.draws >= 1 },
+  { id: "ten-draws", label: "10 activaciones", hint: "Roba 10 cartas", test: (s) => s.draws >= 10 },
+  { id: "explorer-25", label: "25 exploradas", hint: "Ve 25 cartas distintas", test: (s) => s.seenCount >= 25 },
+  { id: "half-deck", label: "Medio mazo", hint: "Ve la mitad del mazo", test: (s) => s.total > 0 && s.seenCount >= Math.ceil(s.total / 2) },
+  { id: "full-deck", label: "Mazo completo", hint: "Ve todas las cartas activas", test: (s) => s.total > 0 && s.seenCount >= s.total },
+  { id: "first-cross", label: "Primer cruce", hint: "Cruza dos cartas", test: (s) => s.crosses >= 1 },
+  { id: "adversary", label: "Abogado del diablo", hint: "Copia un prompt en modo adversario", test: (s) => s.advCopies >= 1 },
+  { id: "scribe", label: "Escriba", hint: "Guarda una nota privada", test: (s) => s.noteCount >= 1 },
+  { id: "streak-3", label: "Racha ×3", hint: "Vuelve 3 días seguidos", test: (s) => s.bestStreak >= 3 },
+  { id: "streak-7", label: "Racha ×7", hint: "Vuelve 7 días seguidos", test: (s) => s.bestStreak >= 7 },
+];
+
+function computeAchievementStats({ events, seenCount, total, noteCount, bestStreak }) {
+  const draws = events.filter((e) => e.type === "draw").length;
+  const crosses = events.filter(
+    (e) => (e.type === "draw" && e.mode === "Cruce") || (e.type === "copy" && e.copyType === "cross")
+  ).length;
+  const advCopies = events.filter((e) => e.type === "copy" && e.adv).length;
+  return { draws, crosses, advCopies, seenCount, total, noteCount, bestStreak };
+}
+
 function formatStamp(ms) {
   const d = new Date(ms);
   return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+}
+
+// Copia con fallback: navigator.clipboard exige contexto seguro (https) y puede
+// fallar; el textarea + execCommand funciona también en http plano.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
 }
 
 const ADVERSARIAL_PREFIX = `Argumenta la tesis opuesta a la que esta carta sugiere. Sin straw man. Construye el mejor caso posible para la posición incómoda. Si no lo consigues, di por qué.\n\n---\n\n`;
@@ -222,11 +297,46 @@ export default function App() {
   const [activityVersion, setActivityVersion] = useState(0);
   const [personajesOpen, setPersonajesOpen] = useState(false);
   const [selectedPersonaje, setSelectedPersonaje] = useState(PERSONAJES[0].id);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [seen, setSeen] = useState(getStoredSeen());
+  const [streak] = useState(() => updateStreak());
 
   const intel = useMemo(() => getIntelForDate(new Date()), []);
   const dailyCard = useMemo(() => getDailyCard(), []);
   const dailyDate = useMemo(() => formatDailyDate(), []);
   const audit = useMemo(() => computeAudit(getActivity()), [activityVersion]);
+
+  const seenActiveCount = useMemo(
+    () => ACTIVE_CARDS.filter((card) => seen.includes(card.id)).length,
+    [seen]
+  );
+
+  const achievementStats = useMemo(
+    () =>
+      computeAchievementStats({
+        events: getActivity(),
+        seenCount: seenActiveCount,
+        total: ACTIVE_CARDS.length,
+        noteCount: Object.keys(notes).length,
+        bestStreak: streak.best || streak.count,
+      }),
+    [activityVersion, seenActiveCount, notes, streak]
+  );
+
+  const unlockedCount = ACHIEVEMENTS.filter((a) => a.test(achievementStats)).length;
+
+  function markSeen(cardId) {
+    setSeen((prev) => {
+      if (prev.includes(cardId)) return prev;
+      const updated = [...prev, cardId];
+      try {
+        localStorage.setItem("moloch-seen", JSON.stringify(updated));
+      } catch {
+        // sin persistencia: el progreso vive solo en la sesión
+      }
+      return updated;
+    });
+  }
 
   const activePersonaje = PERSONAJES.find((p) => p.id === selectedPersonaje) || PERSONAJES[0];
   const personajeCards = useMemo(
@@ -256,6 +366,7 @@ export default function App() {
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    markSeen(card.id);
     track({ type: "draw", category: card.category, mode: "Personajes" });
     setTimeout(() => {
       document.querySelector(".deck-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -282,6 +393,7 @@ export default function App() {
     setCopied(false);
     setCopiedExpanded(false);
     setCopiedCross(false);
+    setCopiedShare(false);
   }
 
   function selectMode(mode) {
@@ -300,6 +412,7 @@ export default function App() {
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    markSeen(next.id);
     track({ type: "draw", category: next.category, mode: activeMode });
   }
 
@@ -310,23 +423,30 @@ export default function App() {
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    markSeen(next.id);
     track({ type: "draw", category: next.category, mode: "Recientes" });
   }
 
   function drawCard() {
     const pool = filteredCards.length ? filteredCards : modeCards;
-    const currentIndex = pool.findIndex((card) => card.id === currentCard.id);
-    let nextIndex = Math.floor(Math.random() * pool.length);
+    // Prioridad de novedad: si quedan cartas no vistas en el pool, se roba de ahí
+    // casi siempre (75%). El 25% restante mantiene viva la relectura.
+    const unseen = pool.filter((card) => !seen.includes(card.id) && card.id !== currentCard.id);
+    const source = unseen.length > 0 && Math.random() < 0.75 ? unseen : pool;
 
-    if (pool.length > 1 && nextIndex === currentIndex) {
-      nextIndex = (nextIndex + 1) % pool.length;
+    const currentIndex = source.findIndex((card) => card.id === currentCard.id);
+    let nextIndex = Math.floor(Math.random() * source.length);
+
+    if (source.length > 1 && nextIndex === currentIndex) {
+      nextIndex = (nextIndex + 1) % source.length;
     }
 
-    const next = pool[nextIndex];
+    const next = source[nextIndex];
     setCurrentCard(next);
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    markSeen(next.id);
     track({ type: "draw", category: next.category, mode: activeMode });
   }
 
@@ -335,6 +455,8 @@ export default function App() {
     setCrossedCards(pair);
     setShowFavorites(false);
     resetCopyState();
+    markSeen(pair.a.id);
+    markSeen(pair.b.id);
     track({ type: "draw", category: pair.a.category, mode: "Cruce" });
   }
 
@@ -344,6 +466,7 @@ export default function App() {
     setShowFavorites(false);
     setCrossedCards(null);
     resetCopyState();
+    markSeen(dailyCard.id);
     track({ type: "draw", category: dailyCard.category, mode: "Carta del día" });
     setTimeout(() => {
       document.querySelector(".deck-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -360,27 +483,47 @@ export default function App() {
   }
 
   async function copyPrompt() {
-    await navigator.clipboard.writeText(wrapAdversarial(currentCard.prompt, adversarialMode));
+    if (!(await copyText(wrapAdversarial(currentCard.prompt, adversarialMode)))) return;
     setCopied(true);
-    track({ type: "copy", copyType: "normal" });
+    track({ type: "copy", copyType: "normal", adv: adversarialMode });
     setTimeout(() => setCopied(false), 1400);
   }
 
   async function copyExpandedPrompt() {
     const base = wrapAdversarial(currentCard.prompt, adversarialMode);
-    await navigator.clipboard.writeText(base + PROMPT_SUFFIX);
+    if (!(await copyText(base + PROMPT_SUFFIX))) return;
     setCopiedExpanded(true);
-    track({ type: "copy", copyType: "expanded" });
+    track({ type: "copy", copyType: "expanded", adv: adversarialMode });
     setTimeout(() => setCopiedExpanded(false), 1400);
   }
 
   async function copyCrossPrompt() {
     if (!crossedCards) return;
     const base = buildCrossPrompt(crossedCards.a, crossedCards.b);
-    await navigator.clipboard.writeText(wrapAdversarial(base, adversarialMode));
+    if (!(await copyText(wrapAdversarial(base, adversarialMode)))) return;
     setCopiedCross(true);
-    track({ type: "copy", copyType: "cross" });
+    track({ type: "copy", copyType: "cross", adv: adversarialMode });
     setTimeout(() => setCopiedCross(false), 1400);
+  }
+
+  async function shareCard() {
+    const text =
+      `MOLOCH DECK · ${currentCard.category}\n\n` +
+      `«${currentCard.title}»\n\n` +
+      `${currentCard.coreIdea}\n\n` +
+      `Pregunta incómoda: ${currentCard.question}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Moloch Deck", text });
+      } catch {
+        return; // usuario canceló la hoja de compartir
+      }
+    } else if (!(await copyText(text))) {
+      return;
+    }
+    setCopiedShare(true);
+    track({ type: "share" });
+    setTimeout(() => setCopiedShare(false), 1400);
   }
 
   const visibleCards = showFavorites ? favoriteCards : [currentCard];
@@ -474,6 +617,15 @@ export default function App() {
         @keyframes pulse {
           0%, 100% { opacity: 1; }
           50% { opacity: 0.35; }
+        }
+
+        .term-bar .streak {
+          color: var(--text-dim);
+        }
+
+        .term-bar .streak--hot {
+          color: var(--orange);
+          text-shadow: 0 0 12px rgba(255, 147, 84, 0.35);
         }
 
         .hero {
@@ -1207,6 +1359,63 @@ export default function App() {
           color: #ffb3bf;
         }
 
+        /* ---------- Exploración y logros ---------- */
+
+        .progress-wrap {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 18px;
+        }
+
+        .progress-bar {
+          flex: 1;
+          height: 6px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.07);
+          overflow: hidden;
+        }
+
+        .progress-fill {
+          height: 100%;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #8d7cff, #ff6680);
+          transition: width 0.4s ease;
+        }
+
+        .progress-num {
+          font-family: var(--mono);
+          font-size: 11px;
+          color: var(--text-dim);
+          white-space: nowrap;
+          letter-spacing: 0.05em;
+        }
+
+        .ach-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .ach {
+          font-family: var(--mono);
+          font-size: 11px;
+          padding: 6px 11px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--surface-2);
+          color: var(--text-mute);
+          opacity: 0.55;
+          cursor: default;
+        }
+
+        .ach--unlocked {
+          opacity: 1;
+          color: var(--green);
+          border-color: rgba(94, 231, 163, 0.45);
+          background: rgba(94, 231, 163, 0.07);
+        }
+
         /* ---------- Personajes dossier ---------- */
 
         .personajes {
@@ -1437,6 +1646,9 @@ export default function App() {
           <span className="live">Live signal</span>
           <span>Cycle: {intel.cycle}</span>
           <span>Generated: {intel.date}</span>
+          <span className={`streak${streak.count >= 3 ? " streak--hot" : ""}`}>
+            Racha: {streak.count}d{streak.best > streak.count ? ` · mejor ${streak.best}d` : ""}
+          </span>
         </div>
 
         <section className="hero">
@@ -1533,6 +1745,40 @@ export default function App() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* ---------- EXPLORACIÓN Y LOGROS ---------- */}
+
+        <div className="section-label">Exploración del mazo · {unlockedCount}/{ACHIEVEMENTS.length} logros</div>
+        <div className="audit">
+          <div className="progress-wrap">
+            <span className="progress-num">
+              {seenActiveCount}/{ACTIVE_CARDS.length} cartas exploradas
+            </span>
+            <div className="progress-bar">
+              <div
+                className="progress-fill"
+                style={{ width: `${ACTIVE_CARDS.length ? Math.round((seenActiveCount / ACTIVE_CARDS.length) * 100) : 0}%` }}
+              />
+            </div>
+            <span className="progress-num">
+              {ACTIVE_CARDS.length ? Math.round((seenActiveCount / ACTIVE_CARDS.length) * 100) : 0}%
+            </span>
+          </div>
+          <div className="ach-grid">
+            {ACHIEVEMENTS.map((ach) => {
+              const unlocked = ach.test(achievementStats);
+              return (
+                <span
+                  key={ach.id}
+                  className={`ach${unlocked ? " ach--unlocked" : ""}`}
+                  title={ach.hint}
+                >
+                  {unlocked ? "◆" : "◇"} {ach.label}
+                </span>
+              );
+            })}
+          </div>
         </div>
 
         {/* ---------- CARTA DEL DÍA ---------- */}
@@ -1681,6 +1927,10 @@ export default function App() {
 
               <button onClick={copyExpandedPrompt}>
                 {copiedExpanded ? "Prompt ampliado copiado" : "Copiar prompt ampliado"}
+              </button>
+
+              <button onClick={shareCard}>
+                {copiedShare ? "Carta compartida" : "Compartir carta"}
               </button>
 
               <button onClick={toggleFavorite}>
